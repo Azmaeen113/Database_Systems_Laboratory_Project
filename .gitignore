@@ -1,0 +1,19 @@
+# Python
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Secrets / local env
+backend/.env
+*.env
+!.env.example
+
+# Oracle / editor junk
+sql/load_log.txt
+.vscode/
+.cursor/
+*.log
+.DS_Store
+Thumbs.db
