@@ -7,6 +7,7 @@ from routes.cart import cart_bp
 from routes.orders import orders_bp
 from routes.seller import seller_bp
 from routes.admin import admin_bp
+from routes.wishlist import wishlist_bp
 
 app = Flask(__name__, static_folder="../frontend", static_url_path="")
 app.config.from_object("config.Config")
@@ -18,6 +19,7 @@ app.register_blueprint(cart_bp)
 app.register_blueprint(orders_bp)
 app.register_blueprint(seller_bp)
 app.register_blueprint(admin_bp)
+app.register_blueprint(wishlist_bp)
 
 
 @app.route("/")
