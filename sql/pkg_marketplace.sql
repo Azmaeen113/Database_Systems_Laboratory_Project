@@ -111,6 +111,33 @@ CREATE OR REPLACE PACKAGE pkg_marketplace AS
         p_message  OUT VARCHAR2
     );
 
+    PROCEDURE wishlist_add (
+        p_user_id    IN  NUMBER,
+        p_product_id IN  NUMBER,
+        p_status     OUT VARCHAR2,
+        p_message    OUT VARCHAR2
+    );
+
+    PROCEDURE wishlist_remove (
+        p_user_id    IN  NUMBER,
+        p_product_id IN  NUMBER,
+        p_status     OUT VARCHAR2,
+        p_message    OUT VARCHAR2
+    );
+
+    PROCEDURE create_coupon (
+        p_seller_id        IN  NUMBER,
+        p_shop_id          IN  NUMBER,
+        p_code             IN  VARCHAR2,
+        p_discount_type    IN  VARCHAR2,
+        p_discount_value   IN  NUMBER,
+        p_min_order_amount IN  NUMBER,
+        p_expiry_date      IN  DATE,
+        p_coupon_id        OUT NUMBER,
+        p_status           OUT VARCHAR2,
+        p_message          OUT VARCHAR2
+    );
+
 END pkg_marketplace;
 /
 
@@ -689,6 +716,149 @@ CREATE OR REPLACE PACKAGE BODY pkg_marketplace AS
             p_status := 'ERR';
             p_message := SQLERRM;
     END toggle_user_active;
+
+    PROCEDURE wishlist_add (
+        p_user_id    IN  NUMBER,
+        p_product_id IN  NUMBER,
+        p_status     OUT VARCHAR2,
+        p_message    OUT VARCHAR2
+    ) IS
+        v_active NUMBER;
+        v_cnt    NUMBER;
+    BEGIN
+        SELECT is_active INTO v_active
+        FROM   products
+        WHERE  product_id = p_product_id;
+
+        IF v_active <> 1 THEN
+            p_status := 'ERR';
+            p_message := 'Product not found';
+            RETURN;
+        END IF;
+
+        SELECT COUNT(*) INTO v_cnt
+        FROM   wishlist
+        WHERE  user_id = p_user_id AND product_id = p_product_id;
+
+        IF v_cnt > 0 THEN
+            p_status := 'OK';
+            p_message := 'Already in wishlist';
+            RETURN;
+        END IF;
+
+        INSERT INTO wishlist (user_id, product_id)
+        VALUES (p_user_id, p_product_id);
+
+        COMMIT;
+        p_status := 'OK';
+        p_message := 'Added to wishlist';
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            p_status := 'ERR';
+            p_message := 'Product not found';
+        WHEN OTHERS THEN
+            ROLLBACK;
+            p_status := 'ERR';
+            p_message := SQLERRM;
+    END wishlist_add;
+
+    PROCEDURE wishlist_remove (
+        p_user_id    IN  NUMBER,
+        p_product_id IN  NUMBER,
+        p_status     OUT VARCHAR2,
+        p_message    OUT VARCHAR2
+    ) IS
+    BEGIN
+        DELETE FROM wishlist
+        WHERE  user_id = p_user_id AND product_id = p_product_id;
+
+        COMMIT;
+        p_status := 'OK';
+        p_message := 'Removed from wishlist';
+    EXCEPTION
+        WHEN OTHERS THEN
+            ROLLBACK;
+            p_status := 'ERR';
+            p_message := SQLERRM;
+    END wishlist_remove;
+
+    PROCEDURE create_coupon (
+        p_seller_id        IN  NUMBER,
+        p_shop_id          IN  NUMBER,
+        p_code             IN  VARCHAR2,
+        p_discount_type    IN  VARCHAR2,
+        p_discount_value   IN  NUMBER,
+        p_min_order_amount IN  NUMBER,
+        p_expiry_date      IN  DATE,
+        p_coupon_id        OUT NUMBER,
+        p_status           OUT VARCHAR2,
+        p_message          OUT VARCHAR2
+    ) IS
+        v_own NUMBER;
+        v_code VARCHAR2(30);
+    BEGIN
+        SELECT COUNT(*) INTO v_own
+        FROM   shops
+        WHERE  shop_id = p_shop_id AND seller_id = p_seller_id;
+
+        IF v_own = 0 THEN
+            p_status := 'ERR';
+            p_message := 'Shop not found';
+            RETURN;
+        END IF;
+
+        v_code := UPPER(TRIM(p_code));
+        IF v_code IS NULL OR LENGTH(v_code) < 3 THEN
+            p_status := 'ERR';
+            p_message := 'Coupon code required (min 3 chars)';
+            RETURN;
+        END IF;
+
+        IF LOWER(p_discount_type) NOT IN ('flat', 'percent') THEN
+            p_status := 'ERR';
+            p_message := 'discount_type must be flat or percent';
+            RETURN;
+        END IF;
+
+        IF p_discount_value IS NULL OR p_discount_value <= 0 THEN
+            p_status := 'ERR';
+            p_message := 'discount_value must be > 0';
+            RETURN;
+        END IF;
+
+        IF LOWER(p_discount_type) = 'percent' AND p_discount_value > 90 THEN
+            p_status := 'ERR';
+            p_message := 'percent discount max 90';
+            RETURN;
+        END IF;
+
+        IF p_expiry_date IS NULL OR p_expiry_date < TRUNC(SYSDATE) THEN
+            p_status := 'ERR';
+            p_message := 'expiry_date must be today or later';
+            RETURN;
+        END IF;
+
+        INSERT INTO coupons (
+            shop_id, code, discount_type, discount_value,
+            min_order_amount, expiry_date
+        ) VALUES (
+            p_shop_id, v_code, LOWER(p_discount_type), p_discount_value,
+            NVL(p_min_order_amount, 0), p_expiry_date
+        ) RETURNING coupon_id INTO p_coupon_id;
+
+        COMMIT;
+        p_status := 'OK';
+        p_message := 'Coupon created';
+    EXCEPTION
+        WHEN DUP_VAL_ON_INDEX THEN
+            ROLLBACK;
+            p_status := 'ERR';
+            p_message := 'Coupon code already exists';
+        WHEN OTHERS THEN
+            ROLLBACK;
+            p_status := 'ERR';
+            p_message := SQLERRM;
+    END create_coupon;
 
 END pkg_marketplace;
 /
