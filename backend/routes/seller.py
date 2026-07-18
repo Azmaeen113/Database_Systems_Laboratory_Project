@@ -228,3 +228,60 @@ def update_product(product_id):
         return jsonify({"message": message, "via": "pkg_marketplace.update_product_stock"})
 
     return jsonify({"error": "Only stock_qty updates via PL/SQL in this build"}), 400
+
+
+@seller_bp.route("/coupons", methods=["GET", "POST"])
+@login_required
+@role_required("seller")
+def coupons():
+    user = current_user()
+    if request.method == "GET":
+        rows = fetch_all(
+            """
+            SELECT c.coupon_id, c.shop_id, s.shop_name, c.code,
+                   c.discount_type, c.discount_value, c.min_order_amount,
+                   c.expiry_date
+            FROM coupons c
+            JOIN shops s ON c.shop_id = s.shop_id
+            WHERE s.seller_id = :sid
+            ORDER BY c.expiry_date DESC, c.coupon_id DESC
+            """,
+            {"sid": user["user_id"]},
+        )
+        return jsonify({"coupons": rows})
+
+    data = json_body()
+    from db.plsql import call_pkg, out_str, out_num
+    from datetime import datetime
+
+    expiry_raw = (data.get("expiry_date") or "").strip()
+    try:
+        expiry = datetime.strptime(expiry_raw[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return jsonify({"error": "expiry_date required as YYYY-MM-DD"}), 400
+
+    coupon_id, status, message = call_pkg(
+        "create_coupon",
+        [
+            user["user_id"],
+            int(data.get("shop_id") or 0),
+            (data.get("code") or "").strip(),
+            (data.get("discount_type") or "").strip(),
+            float(data.get("discount_value") or 0),
+            float(data.get("min_order_amount") or 0),
+            expiry,
+            out_num(),
+            out_str(),
+            out_str(),
+        ],
+    )
+    if status != "OK":
+        return jsonify({"error": message, "via": "pkg_marketplace.create_coupon"}), 400
+    return jsonify(
+        {
+            "message": message,
+            "coupon_id": int(coupon_id) if coupon_id is not None else None,
+            "via": "pkg_marketplace.create_coupon",
+        }
+    ), 201
+
