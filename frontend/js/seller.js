@@ -173,23 +173,91 @@ async function loadFormOptions() {
   const cats = await api("/api/products/categories");
   const shopSel = document.getElementById("shopSelect");
   const catSel = document.getElementById("catSelect");
-  shopSel.innerHTML = (shops.shops || [])
+  const couponShop = document.getElementById("couponShop");
+  const shopOpts = (shops.shops || [])
     .map((s) => `<option value="${s.shop_id}">${s.shop_name}</option>`)
     .join("");
+  shopSel.innerHTML = shopOpts;
+  if (couponShop) couponShop.innerHTML = shopOpts;
   catSel.innerHTML = (cats.categories || [])
     .map((c) => `<option value="${c.category_id}">${c.name}</option>`)
     .join("");
+
+  const exp = document.getElementById("couponExpiry");
+  if (exp && !exp.value) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 3);
+    exp.value = d.toISOString().slice(0, 10);
+  }
+  await loadCoupons();
+}
+
+async function loadCoupons() {
+  const box = document.getElementById("couponList");
+  if (!box) return;
+  try {
+    const data = await api("/api/seller/coupons");
+    const rows = data.coupons || [];
+    if (!rows.length) {
+      box.innerHTML = "<p class='muted'>No coupons yet. Create one below.</p>";
+      return;
+    }
+    box.innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Shop</th><th>Type</th><th>Value</th><th>Min order</th><th>Expiry</th></tr></thead>
+        <tbody>
+          ${rows
+            .map(
+              (c) => `
+            <tr>
+              <td><strong>${c.code}</strong></td>
+              <td>${c.shop_name}</td>
+              <td>${c.discount_type}</td>
+              <td>${c.discount_type === "percent" ? c.discount_value + "%" : money(c.discount_value)}</td>
+              <td>${money(c.min_order_amount)}</td>
+              <td>${String(c.expiry_date || "").slice(0, 10)}</td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>`;
+  } catch (err) {
+    box.innerHTML = `<p class="error">${err.message}</p>`;
+  }
 }
 
 document.querySelectorAll(".tabs button").forEach((btn) => {
   btn.onclick = () => {
     document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    ["products", "orders", "analytics", "add"].forEach((t) => {
+    ["products", "orders", "analytics", "coupons", "add"].forEach((t) => {
       document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab);
     });
+    if (btn.dataset.tab === "coupons") loadCoupons();
   };
 });
+
+document.getElementById("couponForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/seller/coupons", {
+      method: "POST",
+      body: {
+        shop_id: Number(document.getElementById("couponShop").value),
+        code: document.getElementById("couponCode").value.trim(),
+        discount_type: document.getElementById("couponType").value,
+        discount_value: Number(document.getElementById("couponValue").value),
+        min_order_amount: Number(document.getElementById("couponMin").value || 0),
+        expiry_date: document.getElementById("couponExpiry").value,
+      },
+    });
+    showToast("Coupon created");
+    document.getElementById("couponCode").value = "";
+    await loadCoupons();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+};
 
 document.getElementById("addForm").onsubmit = async (e) => {
   e.preventDefault();

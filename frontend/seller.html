@@ -37,12 +37,34 @@
         <button type="button" class="active" data-tab="products">Products</button>
         <button type="button" data-tab="orders">Orders</button>
         <button type="button" data-tab="analytics">Analytics</button>
+        <button type="button" data-tab="coupons">Coupons</button>
         <button type="button" data-tab="add">Add product</button>
       </div>
 
       <section id="tab-products" class="card-block"></section>
       <section id="tab-orders" class="card-block hidden"></section>
       <section id="tab-analytics" class="card-block hidden"></section>
+      <section id="tab-coupons" class="card-block hidden">
+        <h3>Shop coupons</h3>
+        <div id="couponList"></div>
+        <h3 style="margin-top:1.2rem">Create coupon</h3>
+        <form id="couponForm" class="auth-form">
+          <label>Shop
+            <select id="couponShop" required></select>
+          </label>
+          <label>Code <input id="couponCode" required maxlength="30" placeholder="e.g. BOOK15"></label>
+          <label>Type
+            <select id="couponType" required>
+              <option value="percent">Percent</option>
+              <option value="flat">Flat (৳)</option>
+            </select>
+          </label>
+          <label>Value <input id="couponValue" type="number" min="1" step="0.01" required></label>
+          <label>Min order ৳ <input id="couponMin" type="number" min="0" step="0.01" value="0"></label>
+          <label>Expiry <input id="couponExpiry" type="date" required></label>
+          <button class="btn primary" type="submit">Create coupon</button>
+        </form>
+      </section>
       <section id="tab-add" class="card-block hidden">
         <h3>New product</h3>
         <form id="addForm" class="auth-form">
