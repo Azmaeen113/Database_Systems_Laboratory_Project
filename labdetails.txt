@@ -1,4 +1,4 @@
-Project : Multi-Vendor E-Commerce Marketplace (Mini Daraz)
+﻿Project : Multi-Vendor E-Commerce Marketplace (Mini Daraz)
 Student: Azmaeen Nur Sajin | Roll 2207113 | Group B2
 
 SQL FILES (sql/ — run order):
@@ -7,17 +7,17 @@ SQL FILES (sql/ — run order):
   views.sql
   triggers.sql
   procedures.sql
-  materialized_views.sql   (or created by load_all.sql)
+  materialized_views.sql
   pkg_marketplace.sql
-  queries.sql              (demo queries — run one at a time)
-  checkout_transaction.sql (optional SAVEPOINT demo)
-  setup_local.sql          (create user — as SYSDBA)
-  load_all.sql             (loads everything above)
+  queries.sql
+  checkout_transaction.sql
+  setup_local.sql
+  load_all.sql
 
 PL/SQL:
-  trg_deduct_stock          — auto stock deduct on order_items insert
-  get_shop_revenue          — shop revenue by date range
-  pkg_marketplace           — register, cart, checkout, refunds, products, admin
+  trg_deduct_stock
+  get_shop_revenue
+  pkg_marketplace (cart, checkout, refunds, products, wishlist, coupons, admin)
 
 APP:
   cd backend && python app.py
