@@ -138,6 +138,7 @@ function renderProducts(products) {
       ${p.discount_pct ? `<p class="disc">${p.discount_pct}% off</p>` : ""}
       <div class="card-actions">
         <button type="button" class="btn secondary detail-btn">Details</button>
+        <button type="button" class="btn ghost wish-btn">Wish</button>
         <button type="button" class="btn primary add-btn">Add to cart</button>
       </div>
     </article>`
@@ -148,6 +149,7 @@ function renderProducts(products) {
     const id = Number(card.dataset.id);
     card.querySelector(".detail-btn").onclick = () => openDetail(id);
     card.querySelector(".add-btn").onclick = () => addToCart(id);
+    card.querySelector(".wish-btn").onclick = () => addToWishlist(id);
   });
 }
 
@@ -185,7 +187,10 @@ async function openDetail(id) {
       <p class="price">${money(p.price)}</p>
       <p>Stock: ${p.stock_qty} · Rating ★${Number(p.avg_rating || 0).toFixed(1)} (${p.review_count || 0})</p>
       <p class="desc">${escapeHtml(p.description || "")}</p>
-      <button type="button" class="btn primary" id="detailAdd">Add to cart</button>
+      <div class="card-actions" style="margin:0.8rem 0">
+        <button type="button" class="btn primary" id="detailAdd">Add to cart</button>
+        <button type="button" class="btn ghost" id="detailWish">Add to wishlist</button>
+      </div>
       <h3>Reviews</h3>
       <ul class="review-list">${reviews}</ul>
       ${
@@ -205,6 +210,7 @@ async function openDetail(id) {
       }
     `;
     document.getElementById("detailAdd").onclick = () => addToCart(id);
+    document.getElementById("detailWish").onclick = () => addToWishlist(id);
     const form = document.getElementById("reviewForm");
     if (form) {
       form.onsubmit = async (e) => {
@@ -246,6 +252,82 @@ async function addToCart(productId) {
     refreshCartBadge();
   } catch (err) {
     showToast(err.message, true);
+  }
+}
+
+async function addToWishlist(productId) {
+  if (!currentUser) {
+    openAuth();
+    showToast("Login as a buyer first", true);
+    return;
+  }
+  if (currentUser.role !== "buyer") {
+    showToast("Only buyers can use wishlist", true);
+    return;
+  }
+  try {
+    const data = await api("/api/wishlist/add", {
+      method: "POST",
+      body: { product_id: productId },
+    });
+    showToast(data.message || "Added to wishlist");
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+async function loadWishlist() {
+  const box = document.getElementById("wishlistBox");
+  if (!currentUser || currentUser.role !== "buyer") {
+    box.innerHTML = '<p class="muted">Login as a buyer to manage your wishlist.</p>';
+    return;
+  }
+  try {
+    const data = await api("/api/wishlist/");
+    const items = data.items || [];
+    if (!items.length) {
+      box.innerHTML = '<p class="muted">Wishlist is empty. Tap Wish on any product.</p>';
+      return;
+    }
+    box.innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Shop</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+          ${items
+            .map(
+              (i) => `
+            <tr>
+              <td>${escapeHtml(i.name)}</td>
+              <td>${escapeHtml(i.shop_name)}</td>
+              <td>${money(i.price)}</td>
+              <td>
+                <button type="button" class="btn secondary cart-from-wish" data-id="${i.product_id}">Add to cart</button>
+                <button type="button" class="link-btn rm-wish" data-id="${i.product_id}">Remove</button>
+              </td>
+            </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>`;
+    box.querySelectorAll(".rm-wish").forEach((btn) => {
+      btn.onclick = async () => {
+        try {
+          await api("/api/wishlist/remove", {
+            method: "POST",
+            body: { product_id: Number(btn.dataset.id) },
+          });
+          showToast("Removed from wishlist");
+          loadWishlist();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      };
+    });
+    box.querySelectorAll(".cart-from-wish").forEach((btn) => {
+      btn.onclick = () => addToCart(Number(btn.dataset.id));
+    });
+  } catch (err) {
+    box.innerHTML = `<p class="error">${err.message}</p>`;
   }
 }
 
@@ -399,6 +481,7 @@ function showPanel(name) {
   document.querySelectorAll("main > .panel").forEach((p) => {
     p.classList.toggle("hidden", p.id !== target);
   });
+  if (target === "wishlist") loadWishlist();
   if (target === "cart") loadCart();
   if (target === "orders") loadOrders();
 }
