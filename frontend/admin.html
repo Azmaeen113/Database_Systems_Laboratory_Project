@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · MarketPlace KUET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="logo" href="/">MarketPlace<span>KUET</span></a>
+    <nav>
+      <a href="/">Storefront</a>
+      <a href="/seller.html">Seller</a>
+      <a href="/admin.html">Admin</a>
+    </nav>
+    <div class="auth-area" id="authArea"></div>
+  </header>
+
+  <main class="admin-layout">
+    <h1>Admin panel</h1>
+    <p class="muted">Users, refunds, and marketplace overview</p>
+
+    <div id="gate" class="card-block">
+      <p>Admin login required.</p>
+      <button type="button" class="btn primary" id="loginBtn">Login as admin</button>
+      <p class="hint" style="margin-top:0.6rem">Demo: admin@marketplace.kuet / password</p>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="tabs">
+        <button type="button" class="active" data-tab="overview">Overview</button>
+        <button type="button" data-tab="refunds">Refunds</button>
+        <button type="button" data-tab="users">Users</button>
+      </div>
+
+      <section id="tab-overview">
+        <div class="stats-grid" id="stats"></div>
+        <div class="card-block">
+          <h3>Recent orders</h3>
+          <div id="recentOrders"></div>
+        </div>
+      </section>
+
+      <section id="tab-refunds" class="hidden">
+        <div class="card-block" id="refundsBox"></div>
+      </section>
+
+      <section id="tab-users" class="hidden">
+        <div class="card-block" id="usersBox"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="authDialog">
+    <form method="dialog" class="auth-form" id="authForm">
+      <h3>Admin login</h3>
+      <label>Email <input type="email" id="email" value="admin@marketplace.kuet" required></label>
+      <label>Password <input type="password" id="password" value="password" required></label>
+      <button type="submit" class="btn primary">Login</button>
+      <button type="button" class="dialog-close" id="authClose">×</button>
+    </form>
+  </dialog>
+
+  <footer>
+    <p>Admin · Azmaeen Nur Sajin · 2207113</p>
+  </footer>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

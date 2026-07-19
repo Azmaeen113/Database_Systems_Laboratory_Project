@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller · MarketPlace KUET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="logo" href="/">MarketPlace<span>KUET</span></a>
+    <nav>
+      <a href="/">Storefront</a>
+      <a href="/seller.html">Seller</a>
+      <a href="/admin.html">Admin</a>
+    </nav>
+    <div class="auth-area" id="authArea"></div>
+  </header>
+
+  <main class="seller-layout">
+    <h1>Seller dashboard</h1>
+    <p class="muted">Shops, inventory, orders, and revenue (PL/SQL + materialized view)</p>
+
+    <div id="gate" class="card-block">
+      <p>Seller login required.</p>
+      <button type="button" class="btn primary" id="loginBtn">Login as seller</button>
+      <p class="hint" style="margin-top:0.6rem">Demo: rahim.seller@kuet.ac.bd / password</p>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="stats-grid" id="stats"></div>
+
+      <div class="tabs">
+        <button type="button" class="active" data-tab="products">Products</button>
+        <button type="button" data-tab="orders">Orders</button>
+        <button type="button" data-tab="analytics">Analytics</button>
+        <button type="button" data-tab="add">Add product</button>
+      </div>
+
+      <section id="tab-products" class="card-block"></section>
+      <section id="tab-orders" class="card-block hidden"></section>
+      <section id="tab-analytics" class="card-block hidden"></section>
+      <section id="tab-add" class="card-block hidden">
+        <h3>New product</h3>
+        <form id="addForm" class="auth-form">
+          <label>Shop
+            <select id="shopSelect" required></select>
+          </label>
+          <label>Category
+            <select id="catSelect" required></select>
+          </label>
+          <label>Name <input id="pName" required></label>
+          <label>Price <input id="pPrice" type="number" min="1" step="0.01" required></label>
+          <label>Stock <input id="pStock" type="number" min="0" value="10" required></label>
+          <label>Discount % <input id="pDisc" type="number" min="0" max="90" value="0"></label>
+          <label>Description <input id="pDesc"></label>
+          <button class="btn primary" type="submit">Create product</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="authDialog">
+    <form method="dialog" class="auth-form" id="authForm">
+      <h3>Seller login</h3>
+      <label>Email <input type="email" id="email" value="rahim.seller@kuet.ac.bd" required></label>
+      <label>Password <input type="password" id="password" value="password" required></label>
+      <button type="submit" class="btn primary">Login</button>
+      <button type="button" class="dialog-close" id="authClose">×</button>
+    </form>
+  </dialog>
+
+  <footer>
+    <p>Seller · Azmaeen Nur Sajin · 2207113</p>
+  </footer>
+  <script src="js/api.js"></script>
+  <script src="js/seller.js"></script>
+</body>
+</html>

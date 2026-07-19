@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketPlace KUET — Mini Daraz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a class="logo" href="/">MarketPlace<span>KUET</span></a>
+    <nav>
+      <a href="#products" data-panel="products">Products</a>
+      <a href="#cart" data-panel="cart">Cart <span id="cartBadge" class="badge hidden">0</span></a>
+      <a href="#orders" data-panel="orders">Orders</a>
+      <a href="/seller.html" id="navSeller" class="hidden">Seller</a>
+      <a href="/admin.html" id="navAdmin" class="hidden">Admin</a>
+    </nav>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search products...">
+      <button type="button" id="searchBtn">Search</button>
+    </div>
+    <div class="auth-area" id="authArea">
+      <button type="button" class="btn ghost" id="loginOpenBtn">Login</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="brand-mark">MarketPlace KUET</p>
+        <h1>Shop student vendors in one place</h1>
+        <p class="hero-sub">Multi-vendor marketplace powered by Oracle + Flask — CSE 3110</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#products" data-panel="products" id="browseProductsBtn">Browse products</a>
+          <button type="button" class="btn ghost-light" id="heroDemoBtn">Try demo login</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="panel product-section">
+      <div class="section-head">
+        <h2>Product Catalog</h2>
+        <div class="filters">
+          <select id="categorySelect" aria-label="Category">
+            <option value="">All categories</option>
+          </select>
+          <input type="number" id="minPrice" placeholder="Min ৳" min="0" aria-label="Min price">
+          <input type="number" id="maxPrice" placeholder="Max ৳" min="0" aria-label="Max price">
+          <select id="sortSelect" aria-label="Sort">
+            <option value="newest">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="rating">Best Rated</option>
+          </select>
+          <button type="button" class="btn secondary" id="applyFilters">Apply</button>
+          <button type="button" class="btn secondary" id="clearFilters">Clear</button>
+        </div>
+      </div>
+      <p id="resultMeta" class="muted result-meta"></p>
+      <div id="productGrid" class="product-grid">
+        <p class="loading">Loading products from Oracle...</p>
+      </div>
+    </section>
+
+    <section id="cart" class="panel hidden">
+      <h2>Your Cart</h2>
+      <div id="cartBox" class="card-block">
+        <p class="muted">Login as a buyer to manage your cart.</p>
+      </div>
+      <div id="checkoutBox" class="card-block hidden">
+        <h3>Checkout</h3>
+        <label>Payment
+          <select id="payMethod">
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+            <option value="cod">Cash on Delivery</option>
+          </select>
+        </label>
+        <label>Shipping address
+          <input type="text" id="shipAddr" value="KUET Campus, Khulna">
+        </label>
+        <label>Coupon code
+          <input type="text" id="couponCode" placeholder="e.g. TECH10">
+        </label>
+        <button type="button" class="btn primary" id="checkoutBtn">Place order</button>
+      </div>
+    </section>
+
+    <section id="orders" class="panel hidden">
+      <h2>Order History</h2>
+      <div id="ordersBox" class="card-block">
+        <p class="muted">Your orders will appear here after checkout.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="authDialog">
+    <form method="dialog" id="authForm" class="auth-form">
+      <h3 id="authTitle">Login</h3>
+      <label>Email <input type="email" id="authEmail" required value="sajin.buyer@kuet.ac.bd"></label>
+      <label>Password <input type="password" id="authPassword" required value="password"></label>
+      <div id="registerExtra" class="hidden">
+        <label>Name <input type="text" id="authName"></label>
+        <label>Role
+          <select id="authRole">
+            <option value="buyer">Buyer</option>
+            <option value="seller">Seller</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Demo password for seed users: <strong>password</strong></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="authToggle">Need an account?</button>
+        <button type="submit" class="btn primary" id="authSubmit">Login</button>
+      </div>
+      <button type="button" class="dialog-close" id="authClose" aria-label="Close">×</button>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog">
+    <div class="detail-body" id="detailBody"></div>
+    <button type="button" class="dialog-close" id="detailClose" aria-label="Close">×</button>
+  </dialog>
+
+  <footer>
+    <p>Azmaeen Nur Sajin · Roll 2207113 · CSE 3110 Database Systems Lab</p>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

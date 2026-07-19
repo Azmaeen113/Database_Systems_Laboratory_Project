@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="Samsung Galaxy mockup">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <rect x="245" y="55" width="150" height="320" rx="22" fill="#111827" stroke="#93c5fd" stroke-width="3"/>
+  <rect x="258" y="78" width="124" height="250" rx="8" fill="#1d4ed8"/>
+  <circle cx="320" cy="345" r="10" fill="#334155"/>
+  <text x="320" y="420" text-anchor="middle" fill="#e0f2fe" font-family="Arial, sans-serif" font-size="22" font-weight="700">Galaxy A54</text>
+</svg>
